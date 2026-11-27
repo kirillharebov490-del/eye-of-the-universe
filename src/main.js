@@ -40,7 +40,7 @@ eyeball.scale.set(1.72, 0.78, 0.56);
 eyeGroup.add(eyeball);
 
 const irisGroup = new THREE.Group(); irisGroup.position.set(0.03, 0.015, 0.545); eyeGroup.add(irisGroup);
-const irisBase = new THREE.Mesh(new THREE.CircleGeometry(0.57, 128), new THREE.MeshBasicMaterial({ color: 0x174c64 }));
+const irisBase = new THREE.Mesh(new THREE.CircleGeometry(0.57, 128), new THREE.MeshBasicMaterial({ color: 0x5a321d }));
 irisGroup.add(irisBase);
 const irisShader = new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 } },
@@ -50,11 +50,11 @@ const irisShader = new THREE.ShaderMaterial({
       vec2 p=vUv-.5; float r=length(p)*2.0; float a=atan(p.y,p.x);
       float fibers=pow(.5+.5*sin(a*118.0+sin(a*23.0)*2.0+sin(r*31.0)*1.5),5.0);
       float inner=smoothstep(.22,.38,r); float outer=1.0-smoothstep(.83,1.0,r);
-      vec3 deep=vec3(.012,.045,.075); vec3 teal=vec3(.08,.31,.37); vec3 amber=vec3(.58,.30,.13);
-      vec3 c=mix(deep,teal,smoothstep(.18,.58,r));
-      c=mix(c,amber,pow(max(0.0,sin(a*7.0+1.0)),8.0)*.42);
-      c+=fibers*vec3(.24,.48,.48)*inner;
-      c*=outer; c+=pow(max(0.0,1.0-abs(r-.88)*28.0),5.0)*vec3(.34,.55,.57);
+      vec3 deep=vec3(.055,.022,.012); vec3 brown=vec3(.25,.105,.045); vec3 amber=vec3(.62,.30,.095);
+      vec3 c=mix(deep,brown,smoothstep(.16,.62,r));
+      c=mix(c,amber,pow(max(0.0,sin(a*7.0+1.0)),8.0)*.34);
+      c+=fibers*vec3(.34,.19,.085)*inner;
+      c*=outer; c+=pow(max(0.0,1.0-abs(r-.88)*28.0),5.0)*vec3(.48,.27,.12);
       gl_FragColor=vec4(c,1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -63,7 +63,7 @@ const irisShader = new THREE.ShaderMaterial({
 const irisDisc = new THREE.Mesh(new THREE.CircleGeometry(0.565, 128), irisShader); irisDisc.position.z = 0.008; irisGroup.add(irisDisc);
 const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.205, 96), new THREE.MeshBasicMaterial({ color: 0x02050a }));
 pupil.position.z = 0.018; irisGroup.add(pupil);
-const pupilRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 12, 128), new THREE.MeshBasicMaterial({ color: 0x9c8060 }));
+const pupilRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 12, 128), new THREE.MeshBasicMaterial({ color: 0x9a6036 }));
 pupilRim.position.z = 0.02; irisGroup.add(pupilRim);
 const glint = new THREE.Mesh(new THREE.CircleGeometry(0.075, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
 glint.position.set(-0.19, 0.22, 0.03); irisGroup.add(glint);

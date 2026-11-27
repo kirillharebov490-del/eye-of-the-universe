@@ -118,60 +118,62 @@ disk.rotation.x = -0.28; hole.add(disk);
 const photonRing = new THREE.Mesh(new THREE.TorusGeometry(.84,.018,12,220), new THREE.MeshBasicMaterial({color:0xd9b28a,transparent:true,opacity:.65}));
 photonRing.rotation.x=1.32; hole.add(photonRing);
 
-// Dense binary-code heart: thousands of readable 0/1 glyphs form one solid silhouette.
+// A real binary heart: readable rows of 0s and 1s clipped to a heart silhouette.
 const heartGroup = new THREE.Group(); scene.add(heartGroup); heartGroup.visible = false;
-const heartCount = 18000;
-function makeDigitTexture(digit) {
+function makeBinaryHeartTexture() {
+  const size = 1536;
   const canvas = document.createElement('canvas');
-  canvas.width = 64; canvas.height = 64;
+  canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 64, 64);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 54px monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(digit, 32, 34);
+  const cx = size / 2, cy = size / 2, unit = 37;
+  const path = new Path2D();
+  for (let i = 0; i <= 420; i++) {
+    const t = (i / 420) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    const px = cx + x * unit, py = cy - y * unit;
+    if (i === 0) path.moveTo(px, py); else path.lineTo(px, py);
+  }
+  path.closePath();
+  ctx.save();
+  ctx.clip(path);
+  ctx.fillStyle = 'rgba(255, 67, 143, 0.075)';
+  ctx.fill(path);
+  const gradient = ctx.createLinearGradient(0, 250, 0, 1320);
+  gradient.addColorStop(0, '#ffd9ec');
+  gradient.addColorStop(.48, '#ff72b5');
+  gradient.addColorStop(1, '#c78cff');
+  ctx.fillStyle = gradient;
+  ctx.font = 'bold 25px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(255, 76, 158, .8)';
+  ctx.shadowBlur = 7;
+  let row = 0;
+  for (let y = 225; y < 1320; y += 27) {
+    let col = 0;
+    for (let x = 130; x < 1406; x += 21) {
+      const bit = ((col * 17 + row * 31 + (col * row) % 11) % 2);
+      ctx.fillText(bit ? '1' : '0', x, y);
+      col++;
+    }
+    row++;
+  }
+  ctx.restore();
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return texture;
 }
-const digitGeometry = new THREE.PlaneGeometry(0.034, 0.046);
-const zeroMaterial = new THREE.MeshBasicMaterial({
-  map: makeDigitTexture('0'), color: 0xff79ad, transparent: true,
-  opacity: 1, alphaTest: 0.12, depthWrite: false, side: THREE.DoubleSide
+const heartMaterial = new THREE.MeshBasicMaterial({
+  map: makeBinaryHeartTexture(), transparent: true, opacity: 1,
+  alphaTest: 0.025, depthWrite: false, side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending
 });
-const oneMaterial = new THREE.MeshBasicMaterial({
-  map: makeDigitTexture('1'), color: 0xffd5e5, transparent: true,
-  opacity: 1, alphaTest: 0.12, depthWrite: false, side: THREE.DoubleSide
-});
-const zeroCount = Math.floor(heartCount * 0.5);
-const oneCount = heartCount - zeroCount;
-const zeroMesh = new THREE.InstancedMesh(digitGeometry, zeroMaterial, zeroCount);
-const oneMesh = new THREE.InstancedMesh(digitGeometry, oneMaterial, oneCount);
-const digitDummy = new THREE.Object3D();
-let zi = 0, oi = 0;
-for (let i = 0; i < heartCount; i++) {
-  const t = Math.random() * Math.PI * 2;
-  const f = Math.sqrt(Math.random());
-  const x = 16 * Math.pow(Math.sin(t), 3);
-  const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
-  digitDummy.position.set(x / 17 * 1.05 * f, y / 17 * 1.05 * f, (Math.random() - .5) * .14);
-  digitDummy.rotation.set(0, 0, (Math.random() - .5) * .16);
-  const size = .72 + Math.random() * .56;
-  digitDummy.scale.set(size, size, 1);
-  digitDummy.updateMatrix();
-  if (Math.random() < .5) zeroMesh.setMatrixAt(zi++, digitDummy.matrix);
-  else oneMesh.setMatrixAt(oi++, digitDummy.matrix);
-}
-zeroMesh.count = zi;
-oneMesh.count = oi;
-zeroMesh.instanceMatrix.needsUpdate = true;
-oneMesh.instanceMatrix.needsUpdate = true;
-heartGroup.add(zeroMesh, oneMesh);
-const heartCore = new THREE.Mesh(new THREE.SphereGeometry(.035, 20, 14), new THREE.MeshBasicMaterial({color:0xffc2d5}));
-heartCore.position.set(0, -.08, .04);
-heartGroup.add(heartCore);
+const heartPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.45), heartMaterial);
+heartGroup.add(heartPlane);
 
 let target=0, progress=0, mx=0, my=0, sx=0, sy=0;
 function enter(){
@@ -190,10 +192,21 @@ $('#returnButton').addEventListener('click',reset);
 addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;$('#coordinates').textContent=mx.toFixed(3)+' / '+(-my).toFixed(3);});
 addEventListener('touchmove',e=>{if(e.touches[0]){mx=(e.touches[0].clientX/innerWidth-.5)*2;my=(e.touches[0].clientY/innerHeight-.5)*2;}},{passive:true});
 addEventListener('wheel',e=>{camera.position.z=clamp(camera.position.z+e.deltaY*.003,9,15);},{passive:true});
-let audio=null,osc=null,gain=null,sound=false;
-$('#soundToggle').addEventListener('click',()=>{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!audio&&AC){audio=new AC();osc=audio.createOscillator();gain=audio.createGain();const filter=audio.createBiquadFilter();osc.type='sine';osc.frequency.value=48;filter.type='lowpass';filter.frequency.value=130;gain.gain.value=0;osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);osc.start();}
-  if(!audio)return;if(audio.state==='suspended')audio.resume();sound=!sound;gain.gain.setTargetAtTime(sound ? .025 : 0,audio.currentTime,.5);$('#soundLabel').textContent=sound?'SOUND ON':'SOUND OFF';
+let musicPlaying = false;
+const musicFrame = $('#musicFrame');
+$('#soundToggle').addEventListener('click', () => {
+  musicPlaying = !musicPlaying;
+  if (musicPlaying) {
+    musicFrame.src = 'https://www.youtube-nocookie.com/embed/qC4sCCmvoXU?autoplay=1&controls=1&loop=1&playlist=qC4sCCmvoXU&playsinline=1&rel=0';
+    $('#musicPanel').classList.add('is-playing');
+    $('#soundLabel').textContent = 'MUSIC ON';
+    $('#soundToggle').setAttribute('aria-label', 'Pause music');
+  } else {
+    musicFrame.src = '';
+    $('#musicPanel').classList.remove('is-playing');
+    $('#soundLabel').textContent = 'MUSIC OFF';
+    $('#soundToggle').setAttribute('aria-label', 'Play music');
+  }
 });
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));}
 addEventListener('resize',resize);
@@ -231,7 +244,7 @@ function animate(){
   heartGroup.position.set(0,0,-5.7);
   heartGroup.scale.setScalar(.001+heartFade*.88);
   heartGroup.rotation.y=Math.sin(t*.25)*.035;
-  zeroMaterial.opacity=heartFade;\n  oneMaterial.opacity=heartFade;
+  heartMaterial.opacity=heartFade;
   stars.rotation.y=t*.002;
   distantDust.rotation.y=-t*.004;
   const journeyZ=11.5-progress*15.0;

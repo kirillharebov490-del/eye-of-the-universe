@@ -159,7 +159,7 @@ addEventListener('wheel',e=>{camera.position.z=clamp(camera.position.z+e.deltaY*
 let audio=null,osc=null,gain=null,sound=false;
 $('#soundToggle').addEventListener('click',()=>{
   const AC=window.AudioContext||window.webkitAudioContext;if(!audio&&AC){audio=new AC();osc=audio.createOscillator();gain=audio.createGain();const filter=audio.createBiquadFilter();osc.type='sine';osc.frequency.value=48;filter.type='lowpass';filter.frequency.value=130;gain.gain.value=0;osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);osc.start();}
-  if(!audio)return;if(audio.state==='suspended')audio.resume();sound=!sound;gain.gain.setTargetAtTime(sound?.025:0,audio.currentTime,.5);$('#soundLabel').textContent=sound?'SOUND ON':'SOUND OFF';
+  if(!audio)return;if(audio.state==='suspended')audio.resume();sound=!sound;gain.gain.setTargetAtTime(sound ? .025 : 0,audio.currentTime,.5);$('#soundLabel').textContent=sound?'SOUND ON':'SOUND OFF';
 });
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));}
 addEventListener('resize',resize);
@@ -173,7 +173,6 @@ function animate(){
   const holeFade=clamp((progress-.22)/.36,0,1)*(1-clamp((progress-.72)/.18,0,1));
   const heartFade=clamp((progress-.68)/.25,0,1);
   eyeGroup.visible=eyeFade>.01;
-  eyeGroup.scale.set(1.0-eyeFade*.0,1.0-eyeFade*.0,1.0);
   eyeGroup.scale.setScalar(.92+eyeFade*.08);
   eyeGroup.rotation.y=sx*.12+Math.sin(t*.22)*.018;
   eyeGroup.rotation.x=-sy*.08+Math.sin(t*.17)*.012;

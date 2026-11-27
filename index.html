@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#03040b"><meta name="description" content="An interactive journey from a living eye into the heart of a black hole.">
+<title>Eye of the Universe — Enter the unknown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head><body><div id="app">
+<canvas id="universe" aria-label="Interactive 3D cosmic eye"></canvas><div class="vignette"></div>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark"><span></span></span><span>EYE <i>OF THE</i> UNIVERSE</span></a>
+<div class="top-meta"><span class="live-dot"></span> REALITY IS A MATTER OF PERSPECTIVE</div>
+<button class="sound-toggle" id="soundToggle" aria-label="Toggle ambient sound"><span class="sound-bars"><i></i><i></i><i></i><i></i></span><span id="soundLabel">SOUND OFF</span></button></header>
+<main class="hero" id="hero"><div class="eyebrow"><span class="eyebrow-line"></span>A JOURNEY BEYOND THE VISIBLE</div>
+<h1 id="headline">THE UNIVERSE<br><em>IS LOOKING BACK.</em></h1>
+<p class="intro" id="intro">Somewhere between what you see<br>and what you feel, a universe awakens.</p>
+<button class="enter-button" id="enterButton"><span class="button-orbit"></span><span class="button-label">ENTER THE UNKNOWN</span><span class="button-arrow">↗</span></button>
+<div class="scroll-hint"><span></span> MOVE TO EXPLORE</div></main>
+<section class="chapter" id="chapter" aria-live="polite"><div class="chapter-kicker" id="chapterKicker">EVENT HORIZON · 01</div>
+<h2 id="chapterTitle">Beyond the edge<br>of everything.</h2><p id="chapterText">Every ending is only a shape we give to the unknown.</p>
+<button class="return-button" id="returnButton">↶ &nbsp; RETURN TO THE EYE</button></section>
+<div class="hud hud-left"><span class="hud-label">COORDINATES</span><span id="coordinates">0.000 / 0.000</span></div>
+<div class="hud hud-right"><span class="hud-label">COSMIC STATE</span><span id="stateLabel">OBSERVING</span></div>
+<div class="progress-track"><div id="progressBar"></div></div><div class="corner-note">AN EXPERIMENT IN WONDER <span>© 2026</span></div>
+<div class="loader" id="loader"><div class="loader-symbol"></div><span>INITIALIZING THE INFINITE</span></div>
+</div><script type="module" src="/src/main.js"></script></body></html>

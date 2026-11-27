@@ -173,17 +173,18 @@ function animate(){
   // On Enter, the whole eye remains in frame and grows around the pupil.
   const zoom = Math.pow(clamp(progress,0,1), 2.15);
   eyeGroup.visible=true;
-  eyeGroup.scale.setScalar(1 + zoom*6.2);
+  eyeGroup.scale.setScalar(1);
   eyeGroup.rotation.y=sx*.12+Math.sin(t*.22)*.018;
   eyeGroup.rotation.x=-sy*.08+Math.sin(t*.17)*.012;
   eyeGroup.position.y=Math.sin(t*.5)*.025;
-  irisGroup.position.x=.03 + (1-progress)*sx*.19;
-  irisGroup.position.y=.015 - (1-progress)*sy*.12;
+  irisGroup.position.x=.03 + (1-progress)*sx*.32;
+  irisGroup.position.y=.015 - (1-progress)*sy*.22;
   irisShader.uniforms.uTime.value=t;
 
   // A restrained ring sits deep inside the pupil during the push-in.
   const holeFade=clamp((progress-.58)/.24,0,1);
   hole.visible=holeFade>.01;
+  hole.position.z=-2.25;
   hole.scale.setScalar(.001+holeFade*.42);
   hole.rotation.y=t*.045;
   disk.rotation.z=t*.035;
@@ -193,15 +194,17 @@ function animate(){
   // The heart appears in front of the pupil as the camera reaches the iris.
   const heartFade=clamp((progress-.82)/.17,0,1);
   heartGroup.visible=heartFade>.01;
-  heartGroup.position.set(0,0,4.35);
+  heartGroup.position.set(0,0,-5.7);
   heartGroup.scale.setScalar(.001+heartFade*.88);
   heartGroup.rotation.y=Math.sin(t*.25)*.035;
   heartPoints.material.opacity=heartFade;
   stars.rotation.y=t*.002;
   distantDust.rotation.y=-t*.004;
+  const journeyZ=11.5-progress*15.0;
+  camera.position.z=lerp(camera.position.z,journeyZ,.035);
   camera.position.x=lerp(camera.position.x,(1-progress)*sx*.22,.025);
   camera.position.y=lerp(camera.position.y,-(1-progress)*sy*.14,.025);
-  camera.lookAt(0,0,0);
+  camera.lookAt(0,0,-progress*4.8);
   $('#progressBar').style.width=Math.round(progress*100)+'%';
   $('#stateLabel').textContent=progress<.08?'THE EYE IS OPEN':progress<.7?'CROSSING THE HORIZON':'A SMALL CONSTELLATION';
   composer.render();

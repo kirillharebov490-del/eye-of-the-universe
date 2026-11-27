@@ -14,6 +14,5 @@ if not exist node_modules (
   if errorlevel 1 pause & exit /b 1
 )
 echo Starting Eye of the Universe...
-start "Eye of the Universe" http://localhost:5173
-call npm run dev
+call npm run dev -- --open
 pause

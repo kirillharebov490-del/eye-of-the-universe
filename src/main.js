@@ -142,10 +142,10 @@ heartCore.position.set(0,-.08,.04);heartGroup.add(heartCore);
 let target=0, progress=0, mx=0, my=0, sx=0, sy=0;
 function enter(){
   target=1; $('#app').classList.add('is-entered');
-  $('#stateLabel').textContent='CROSSING THE HORIZON';
-  $('#chapterKicker').textContent='A QUIETER KIND OF INFINITY';
-  $('#chapterTitle').innerHTML='Something remains<br>after the stars.';
-  $('#chapterText').textContent='Beyond the darkness, a small constellation takes shape.';
+  $('#stateLabel').textContent='FOLLOWING THE GAZE';
+  $('#chapterKicker').textContent='THROUGH THE PUPIL · 02';
+  $('#chapterTitle').innerHTML='A universe<br>within.';
+  $('#chapterText').textContent='The eye does not vanish. We travel inward, through its pupil, toward a small constellation.';
 }
 function reset(){
   target=0; $('#app').classList.remove('is-entered');
@@ -169,29 +169,38 @@ function animate(){
   const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
   progress=lerp(progress,target,1-Math.exp(-dt*.72));
   sx=lerp(sx,mx,.035);sy=lerp(sy,my,.035);
-  const eyeFade=1-clamp(progress/.43,0,1);
-  const holeFade=clamp((progress-.22)/.36,0,1)*(1-clamp((progress-.72)/.18,0,1));
-  const heartFade=clamp((progress-.68)/.25,0,1);
-  eyeGroup.visible=eyeFade>.01;
-  eyeGroup.scale.setScalar(.92+eyeFade*.08);
+  // The iris follows the pointer, as if the eye is watching the visitor.
+  // On Enter, the whole eye remains in frame and grows around the pupil.
+  const zoom = Math.pow(clamp(progress,0,1), 2.15);
+  eyeGroup.visible=true;
+  eyeGroup.scale.setScalar(1 + zoom*6.2);
   eyeGroup.rotation.y=sx*.12+Math.sin(t*.22)*.018;
   eyeGroup.rotation.x=-sy*.08+Math.sin(t*.17)*.012;
   eyeGroup.position.y=Math.sin(t*.5)*.025;
+  irisGroup.position.x=.03 + (1-progress)*sx*.19;
+  irisGroup.position.y=.015 - (1-progress)*sy*.12;
   irisShader.uniforms.uTime.value=t;
+
+  // A restrained ring sits deep inside the pupil during the push-in.
+  const holeFade=clamp((progress-.58)/.24,0,1);
   hole.visible=holeFade>.01;
-  hole.scale.setScalar(.001+holeFade*.94);
+  hole.scale.setScalar(.001+holeFade*.42);
   hole.rotation.y=t*.045;
   disk.rotation.z=t*.035;
   diskMat.uniforms.uTime.value=t;
   photonRing.rotation.z=-t*.025;
+
+  // The heart appears in front of the pupil as the camera reaches the iris.
+  const heartFade=clamp((progress-.82)/.17,0,1);
   heartGroup.visible=heartFade>.01;
-  heartGroup.scale.setScalar(.001+heartFade*.9);
-  heartGroup.rotation.y=Math.sin(t*.25)*.045;
+  heartGroup.position.set(0,0,4.35);
+  heartGroup.scale.setScalar(.001+heartFade*.88);
+  heartGroup.rotation.y=Math.sin(t*.25)*.035;
   heartPoints.material.opacity=heartFade;
   stars.rotation.y=t*.002;
   distantDust.rotation.y=-t*.004;
-  camera.position.x=lerp(camera.position.x,sx*.22,.025);
-  camera.position.y=lerp(camera.position.y,-sy*.14,.025);
+  camera.position.x=lerp(camera.position.x,(1-progress)*sx*.22,.025);
+  camera.position.y=lerp(camera.position.y,-(1-progress)*sy*.14,.025);
   camera.lookAt(0,0,0);
   $('#progressBar').style.width=Math.round(progress*100)+'%';
   $('#stateLabel').textContent=progress<.08?'THE EYE IS OPEN':progress<.7?'CROSSING THE HORIZON':'A SMALL CONSTELLATION';

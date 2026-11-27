@@ -118,26 +118,60 @@ disk.rotation.x = -0.28; hole.add(disk);
 const photonRing = new THREE.Mesh(new THREE.TorusGeometry(.84,.018,12,220), new THREE.MeshBasicMaterial({color:0xd9b28a,transparent:true,opacity:.65}));
 photonRing.rotation.x=1.32; hole.add(photonRing);
 
-// A crisp, non-additive heart silhouette. Bloom is deliberately below clipping levels.
+// Dense binary-code heart: thousands of readable 0/1 glyphs form one solid silhouette.
 const heartGroup = new THREE.Group(); scene.add(heartGroup); heartGroup.visible = false;
-const heartCount=7200, heartPos=new Float32Array(heartCount*3), heartColors=new Float32Array(heartCount*3);
-for(let i=0;i<heartCount;i++){
-  const t=Math.random()*Math.PI*2, f=Math.sqrt(Math.random());
-  const x=16*Math.pow(Math.sin(t),3), y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
-  heartPos.set([x/17*1.05*f,y/17*1.05*f,(Math.random()-.5)*.11],i*3);
-  const c=new THREE.Color().setHSL(.965+Math.random()*.025,.62,.56+Math.random()*.12);
-  heartColors.set([c.r,c.g,c.b],i*3);
+const heartCount = 18000;
+function makeDigitTexture(digit) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64; canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 54px monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(digit, 32, 34);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  return texture;
 }
-const heartGeo=new THREE.BufferGeometry();
-heartGeo.setAttribute('position',new THREE.BufferAttribute(heartPos,3));
-heartGeo.setAttribute('color',new THREE.BufferAttribute(heartColors,3));
-const heartPoints=new THREE.Points(heartGeo,new THREE.PointsMaterial({
-  size:.014, sizeAttenuation:true, vertexColors:true, transparent:true, opacity:1,
-  blending:THREE.NormalBlending, depthWrite:false
-}));
-heartGroup.add(heartPoints);
-const heartCore=new THREE.Mesh(new THREE.SphereGeometry(.055,24,16),new THREE.MeshBasicMaterial({color:0xffc2d5}));
-heartCore.position.set(0,-.08,.04);heartGroup.add(heartCore);
+const digitGeometry = new THREE.PlaneGeometry(0.034, 0.046);
+const zeroMaterial = new THREE.MeshBasicMaterial({
+  map: makeDigitTexture('0'), color: 0xff79ad, transparent: true,
+  opacity: 1, alphaTest: 0.12, depthWrite: false, side: THREE.DoubleSide
+});
+const oneMaterial = new THREE.MeshBasicMaterial({
+  map: makeDigitTexture('1'), color: 0xffd5e5, transparent: true,
+  opacity: 1, alphaTest: 0.12, depthWrite: false, side: THREE.DoubleSide
+});
+const zeroCount = Math.floor(heartCount * 0.5);
+const oneCount = heartCount - zeroCount;
+const zeroMesh = new THREE.InstancedMesh(digitGeometry, zeroMaterial, zeroCount);
+const oneMesh = new THREE.InstancedMesh(digitGeometry, oneMaterial, oneCount);
+const digitDummy = new THREE.Object3D();
+let zi = 0, oi = 0;
+for (let i = 0; i < heartCount; i++) {
+  const t = Math.random() * Math.PI * 2;
+  const f = Math.sqrt(Math.random());
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  digitDummy.position.set(x / 17 * 1.05 * f, y / 17 * 1.05 * f, (Math.random() - .5) * .14);
+  digitDummy.rotation.set(0, 0, (Math.random() - .5) * .16);
+  const size = .72 + Math.random() * .56;
+  digitDummy.scale.set(size, size, 1);
+  digitDummy.updateMatrix();
+  if (Math.random() < .5) zeroMesh.setMatrixAt(zi++, digitDummy.matrix);
+  else oneMesh.setMatrixAt(oi++, digitDummy.matrix);
+}
+zeroMesh.count = zi;
+oneMesh.count = oi;
+zeroMesh.instanceMatrix.needsUpdate = true;
+oneMesh.instanceMatrix.needsUpdate = true;
+heartGroup.add(zeroMesh, oneMesh);
+const heartCore = new THREE.Mesh(new THREE.SphereGeometry(.035, 20, 14), new THREE.MeshBasicMaterial({color:0xffc2d5}));
+heartCore.position.set(0, -.08, .04);
+heartGroup.add(heartCore);
 
 let target=0, progress=0, mx=0, my=0, sx=0, sy=0;
 function enter(){
@@ -197,7 +231,7 @@ function animate(){
   heartGroup.position.set(0,0,-5.7);
   heartGroup.scale.setScalar(.001+heartFade*.88);
   heartGroup.rotation.y=Math.sin(t*.25)*.035;
-  heartPoints.material.opacity=heartFade;
+  zeroMaterial.opacity=heartFade;\n  oneMaterial.opacity=heartFade;
   stars.rotation.y=t*.002;
   distantDust.rotation.y=-t*.004;
   const journeyZ=11.5-progress*15.0;
